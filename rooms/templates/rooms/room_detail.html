@@ -1,0 +1,93 @@
+{% extends 'rooms/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>{{ room.name }}</h2>
+    <p>Capacity: {{ room.capacity }} | Location: {{ room.location|default:'N/A' }}</p>
+    <hr>
+
+    <h4>Book this room</h4>
+
+    <form id="book-form" class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <label class="form-label">Start Time</label>
+            <input type="datetime-local" id="start_time" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">End Time</label>
+            <input type="datetime-local" id="end_time" class="form-control" required>
+        </div>
+
+        <div class="col-12">
+            <button type="button" id="book-btn" class="btn btn-success mt-3">
+                Book Now
+            </button>
+        </div>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+document.getElementById("book-btn").addEventListener("click", async () => {
+
+    document.getElementById("result").innerHTML = ""; // clear old message
+
+    const start_time = document.getElementById("start_time").value;
+    const end_time = document.getElementById("end_time").value;
+
+    if (!start_time || !end_time) {
+        document.getElementById("result").innerHTML =
+            `<div class="alert alert-danger">Please select start and end time.</div>`;
+        return;
+    }
+
+    // Disable button while booking
+    const button = document.getElementById("book-btn");
+    button.disabled = true;
+    button.innerText = "Booking...";
+
+    try {
+        const response = await fetch(`/api/v1/meeting-rooms/{{ room.id }}/book/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            body: JSON.stringify({
+                start_time: start_time,
+                end_time: end_time,
+                title: "Room Booking"
+            })
+        });
+
+        const data = await response.json();
+
+        const msg =
+            data.detail ||
+            data.message ||
+            data.success ||
+            data.error ||
+            JSON.stringify(data);
+
+        // Output message
+        const alertClass = response.ok ? "success" : "danger";
+
+        document.getElementById("result").innerHTML =
+            `<div class="alert alert-${alertClass} mt-3">${msg}</div>`;
+
+    } catch (err) {
+        document.getElementById("result").innerHTML =
+            `<div class="alert alert-danger mt-3">Request failed. Please try again.</div>`;
+    }
+
+    // Re-enable button
+    button.disabled = false;
+    button.innerText = "Book Now";
+});
+</script>
+
+{% endblock %}

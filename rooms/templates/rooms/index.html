@@ -1,0 +1,19 @@
+{% extends 'rooms/base.html' %}
+{% block content %}
+<h1 class="mb-4">All Meeting Rooms</h1>
+<div class="row">
+  {% for room in rooms %}
+  <div class="col-md-4">
+    <div class="card mb-3 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">{{ room.name }}</h5>
+        <p class="card-text">Capacity: {{ room.capacity }}<br>Location: {{ room.location|default:'N/A' }}</p>
+        <a href="{% url 'rooms:room-detail-page' room.id %}" class="btn btn-primary">
+              View & Book
+              </a>
+        </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

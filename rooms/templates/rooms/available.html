@@ -1,0 +1,47 @@
+{% extends 'rooms/base.html' %}
+{% block content %}
+<h1>Check Available Rooms</h1>
+<form id="avail-form" class="row g-3 mb-4">
+  <div class="col-md-5">
+    <label for="start_time" class="form-label">Start Time</label>
+    <input type="datetime-local" class="form-control" id="start_time" name="start_time">
+  </div>
+  <div class="col-md-5">
+    <label for="end_time" class="form-label">End Time</label>
+    <input type="datetime-local" class="form-control" id="end_time" name="end_time">
+  </div>
+  <div class="col-md-2 align-self-end">
+    <button type="submit" class="btn btn-success w-100">Search</button>
+  </div>
+</form>
+
+<div id="results"></div>
+
+<script>
+document.getElementById('avail-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const s = document.getElementById('start_time').value;
+  const eTime = document.getElementById('end_time').value;
+  if(!s || !eTime){
+    alert('Please provide both start and end times');
+    return;
+  }
+  const start = new Date(s).toISOString();
+  const end = new Date(eTime).toISOString();
+  const url = `/api/v1/meeting-rooms/available/?start_time=${encodeURIComponent(start)}&end_time=${encodeURIComponent(end)}`;
+  const res = await fetch(url);
+  const rooms = await res.json();
+  const container = document.getElementById('results');
+  if(rooms.length === 0){
+    container.innerHTML = '<div class="alert alert-warning">No rooms available for that slot.</div>';
+    return;
+  }
+  let html = '<div class="row">';
+  rooms.forEach(r=>{
+    html += `<div class="col-md-4"><div class="card mb-3"><div class="card-body"><h5 class="card-title">${r.name}</h5><p class="card-text">Capacity: ${r.capacity}</p><a href="/rooms/${r.id}/" class="btn btn-primary">View & Book</a></div></div></div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+});
+</script>
+{% endblock %}
